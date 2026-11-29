@@ -9,3 +9,9 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    ignore:
+      # Artie runs pygame-ce against the device's own SDL2 (2.28.5 on H700),
+      # and pygame-ce refuses to import if that is older than the SDL its
+      # wheel was built with. 2.4.1 is built with 2.28.5; lint won't catch it.
+      - dependency-name: "pygame-ce"
+        versions: [">2.4.1"]
