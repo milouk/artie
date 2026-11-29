@@ -87,9 +87,9 @@ Artie scrapes box art, previews, screenshots, videos, synopses, and metadata fro
 |--------|--------|
 | D-pad | Navigate systems |
 | A | Select system |
-| X | Delete system media |
+| X | Delete system media (asks for confirmation) |
 | START | Batch scrape (opens system selection) |
-| SELECT | Backup catalogue to SD2 |
+| SELECT | Copy catalogue to a backup folder on SD2 (`MUOS/backup/artie`) |
 | Y | Settings |
 | L1 / R1 | Page up / down |
 | L2 / R2 | Jump 100 entries |
@@ -217,7 +217,7 @@ For an existing system you can specify just the fields you want to change; every
 | `/mnt/mmc/MUOS/application/Artie/.artie/settings.json` | User settings |
 | `/mnt/mmc/MUOS/application/Artie/.artie/log.txt` | Log file |
 | `/mnt/sdcard/ROMS/` | Default ROM directory |
-| `/mnt/mmc/MUOS/info/catalogue/` | muOS catalogue (where media is saved) |
+| `/run/muos/storage/info/catalogue/` | muOS catalogue, on whichever card muOS reads it from (where media is saved) |
 
 ## Troubleshooting
 

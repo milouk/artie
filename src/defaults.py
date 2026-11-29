@@ -14,21 +14,22 @@ LOGOS_PATH = "assets/logos"
 def _discover_catalogue_base() -> str:
     """Find muOS's catalogue directory.
 
-    muOS hosts it under whichever mount is the primary storage (/mnt/mmc on
-    most SD1 installs, /mnt/sdcard on some devices, /mnt/sd2 when the user
-    has flipped storage). Check candidates in order; fall back to the
-    historical default if nothing's found.
+    muOS bind-mounts the catalogue it actually reads at
+    /run/muos/storage/info/catalogue: SD2's when the card has one, SD1's
+    otherwise. That path has to win, because the SD1 directory usually
+    exists even when muOS is reading from SD2. The per-card paths are only
+    fallbacks for setups without it.
     """
     candidates = [
+        "/run/muos/storage/info/catalogue",
         "/mnt/mmc/MUOS/info/catalogue",
         "/mnt/sdcard/MUOS/info/catalogue",
         "/mnt/sd2/MUOS/info/catalogue",
-        "/run/muos/storage/info/catalogue",
     ]
     for path in candidates:
         if os.path.isdir(path):
             return path
-    return candidates[0]  # safe fallback for first-boot / testing
+    return "/mnt/mmc/MUOS/info/catalogue"  # fallback for first-boot / testing
 
 
 CATALOGUE_BASE = _discover_catalogue_base()

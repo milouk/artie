@@ -17,15 +17,14 @@ MEDIA_TYPES = ("box", "preview", "synopsis")
 
 
 def find_sd2() -> Optional[Path]:
-    """Find the SD2 mount point."""
+    """Find the SD2 mount point.
+
+    Only a real mount counts: /mnt/sdcard exists even with no card inserted,
+    and writing there would "back up" onto internal storage.
+    """
     for mount in SD2_PATHS:
         p = Path(mount)
-        if p.exists() and p.is_mount():
-            return p
-    # Fallback: check if sdcard path exists even if not detected as mount
-    for mount in SD2_PATHS:
-        p = Path(mount)
-        if p.exists():
+        if p.is_mount():
             return p
     return None
 
