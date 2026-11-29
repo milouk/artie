@@ -920,6 +920,10 @@ class App:
         system_config = self.config.systems_mapping.get(self.selected_system)
 
         if system_config:
+            if not self._confirm_delete_system_media(self.selected_system):
+                self.skip_input_check = True  # also redraws over the prompt
+                return
+
             self.gui.draw_log(f"Deleting all {self.selected_system} media...")
             self.gui.draw_paint()
 
@@ -937,6 +941,16 @@ class App:
         self.gui.draw_paint()
         self.skip_input_check = True
         time.sleep(self.LOG_WAIT)
+
+    def _confirm_delete_system_media(self, system: str) -> bool:
+        """Blocking prompt: wiping a whole system's media can't be undone."""
+        self._show_overlay(f"Delete all {system} media?  A=yes  B=no")
+        while True:
+            input.check_input()
+            if input.key_pressed("A"):
+                return True
+            if input.key_pressed("B") or input.key_pressed("MENUF"):
+                return False
 
     def _show_overlay(self, message: str) -> None:
         """Draw a message overlay on the current view without clearing it."""

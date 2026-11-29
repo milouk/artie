@@ -87,7 +87,7 @@ Artie scrapes box art, previews, screenshots, videos, synopses, and metadata fro
 |--------|--------|
 | D-pad | Navigate systems |
 | A | Select system |
-| X | Delete system media |
+| X | Delete system media (asks for confirmation) |
 | START | Batch scrape (opens system selection) |
 | SELECT | Copy catalogue to a backup folder on SD2 (`MUOS/backup/artie`) |
 | Y | Settings |
