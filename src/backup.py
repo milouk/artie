@@ -4,6 +4,7 @@ import shutil
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+from i18n import N_
 from logger import LoggerSingleton as logger
 
 # MuOS SD card mount points
@@ -136,7 +137,7 @@ def backup_catalogue(systems: List[dict]) -> Tuple[int, int, int]:
     """
     backup_root = get_backup_path()
     if not backup_root:
-        raise FileNotFoundError("SD2 not found - insert second SD card")
+        raise FileNotFoundError(N_("SD2 not found - insert second SD card"))
 
     backup_root.mkdir(parents=True, exist_ok=True)
 

@@ -20,6 +20,7 @@ from cache_manager import get_cache_manager
 from config_manager import ConfigManager, ScraperConfig
 from defaults import THEMES
 from graphic import GUI
+from i18n import _, N_, configure, ngettext, pgettext
 from image_processor import get_image_processor
 from logger import LoggerSingleton as logger
 from rom_manager import Rom, RomManager
@@ -40,6 +41,16 @@ from settings import SettingsScreen, SystemSelectionScreen, VirtualKeyboard
 from updater import check_for_update, download_and_apply_update
 
 VERSION = "4.1.1"
+
+# Catalogue files and ScreenScraper keys remain in their original format.
+# Only their display labels are localized in the ROM details screen.
+METADATA_LABELS = {
+    "Genre": N_("Genre"),
+    "Developer": N_("Developer"),
+    "Publisher": N_("Publisher"),
+    "Players": N_("Players"),
+    "Released": N_("Released"),
+}
 
 
 class _ScrapeCancelledError(Exception):
@@ -227,7 +238,7 @@ class App:
             self.gui.draw_active(main_gui)
             # Paint a branded loading state immediately so the user isn't
             # staring at a black screen while credentials validate, etc.
-            self._draw_loading_splash("Loading...")
+            self._draw_loading_splash(_("Loading..."))
         except Exception as e:
             logger.log_error(f"Failed to initialize GUI: {e}")
             raise exceptions.ScraperError(f"GUI initialization failed: {e}")
@@ -240,7 +251,7 @@ class App:
         self.gui.draw_active(scr)
         self.gui.draw_text(
             (320, 220),
-            "ARTIE SCRAPER",
+            _("ARTIE SCRAPER"),
             font=18,
             color=self.gui.COLOR_PRIMARY,
             anchor="mm",
@@ -265,7 +276,7 @@ class App:
     def _validate_and_configure_threads(self) -> None:
         """Validate API credentials and configure thread limits in a single API call."""
         try:
-            self._draw_loading_splash("Checking credentials...")
+            self._draw_loading_splash(_("Checking credentials..."))
             logger.log_info("Validating API credentials and configuring threads...")
             user_info = get_user_data(
                 self.config.dev_id,
@@ -390,23 +401,23 @@ class App:
     def _apply_update(self) -> None:
         """Download and apply an OTA update."""
         if not self._update_url:
-            self.gui.draw_log("No download URL available for update")
+            self.gui.draw_log(_("No download URL available for update"))
             self.gui.draw_paint()
             time.sleep(self.LOG_WAIT)
             return
 
-        self.gui.draw_log(f"Downloading v{self._update_version}...")
+        self.gui.draw_log(_("Downloading v{version}...").format(version=self._update_version))
         self.gui.draw_paint()
 
         success = download_and_apply_update(self._update_url)
         if success:
-            self.gui.draw_log(f"Updated to v{self._update_version}! Restarting...")
+            self.gui.draw_log(_("Updated to v{version}! Restarting...").format(version=self._update_version))
             self.gui.draw_paint()
             time.sleep(1)
             self.gui.draw_end()
             sys.exit(42)  # Signal mux_launch.sh to restart
         else:
-            self.gui.draw_log("Update failed. Check logs for details.")
+            self.gui.draw_log(_("Update failed. Check logs for details."))
         self.gui.draw_paint()
         time.sleep(self.LOG_WAIT * 2)
         self.skip_input_check = True
@@ -430,7 +441,7 @@ class App:
                 self.config = self.config_manager.load_settings(self._settings_dir)
             else:
                 # User cancelled — exit gracefully
-                self.gui.draw_log("Credentials required. Exiting...")
+                self.gui.draw_log(_("Credentials required. Exiting..."))
                 self.gui.draw_paint()
                 time.sleep(self.LOG_WAIT)
                 self.gui.draw_end()
@@ -466,21 +477,28 @@ class App:
 
     def _backup_catalogue(self) -> None:
         """Backup catalogue data to SD2."""
-        self.gui.draw_log("Backing up to SD2...")
+        self.gui.draw_log(_("Backing up to SD2..."))
         self.gui.draw_paint()
 
         try:
             systems = list(self.config.systems_mapping.values())
             copied, skipped, errors = backup_catalogue(systems)
-            err_str = f", {errors} errors" if errors else ""
-            self.gui.draw_log(
-                f"Backup done: {copied} copied, {skipped} unchanged{err_str}"
-            )
+            if errors:
+                message = ngettext(
+                    "Backup done: {copied} copied, {skipped} unchanged, {errors} error",
+                    "Backup done: {copied} copied, {skipped} unchanged, {errors} errors",
+                    errors,
+                ).format(copied=copied, skipped=skipped, errors=errors)
+            else:
+                message = _("Backup done: {copied} copied, {skipped} unchanged").format(
+                    copied=copied, skipped=skipped
+                )
+            self.gui.draw_log(message)
         except FileNotFoundError as e:
-            self.gui.draw_log(str(e))
+            self.gui.draw_log(_(str(e)))
         except Exception as e:
             logger.log_error(f"Backup failed: {e}")
-            self.gui.draw_log(f"Backup failed: {str(e)[:40]}")
+            self.gui.draw_log(_("Backup failed: {error}").format(error=str(e)[:40]))
 
         self.gui.draw_paint()
         time.sleep(self.LOG_WAIT * 2)
@@ -510,7 +528,7 @@ class App:
 
         except Exception as e:
             logger.log_error(f"Error in update loop: {e}")
-            self._show_error_and_exit(f"Application error: {e}")
+            self._show_error_and_exit(N_("Application error: {error}"), error=e)
 
     def _handle_pending_transition(self) -> None:
         """Handle pending transition atomically with single paint operation."""
@@ -597,11 +615,11 @@ class App:
         finally:
             sys.exit(0)
 
-    def _show_error_and_exit(self, message: str) -> None:
+    def _show_error_and_exit(self, message: str, **values) -> None:
         """Show error message and exit application."""
-        logger.log_error(message)
+        logger.log_error(message.format(**values))
         if self.gui:
-            self.gui.draw_log(message)
+            self.gui.draw_log(_(message).format(**values))
             self.gui.draw_paint()
             time.sleep(self.LOG_WAIT)
         sys.exit(1)
@@ -636,7 +654,7 @@ class App:
 
             logger.log_error(f"Error in load_emulators: {e}")
             logger.log_error(traceback.format_exc())
-            self._show_error_and_exit(f"Failed to load emulators: {e}")
+            self._show_error_and_exit(N_("Failed to load emulators: {error}"), error=e)
 
     def _render_complete_emulator_interface(self, available_systems: List[str]) -> None:
         """Render complete emulator interface with double-buffering to prevent flashing."""
@@ -648,7 +666,7 @@ class App:
         self.gui.draw_rectangle_r([0, 0, 640, 36], 0, fill=self.gui.COLOR_HEADER_BG)
         self.gui.draw_text(
             (20, 18),
-            "ARTIE SCRAPER",
+            _("ARTIE SCRAPER"),
             font=18,
             color=self.gui.COLOR_PRIMARY,
             anchor="lm",
@@ -682,17 +700,19 @@ class App:
         if self.config and self.config.offline_mode:
             self.gui.draw_rectangle_r([276, 8, 350, 28], 10, fill=self.gui.COLOR_MUTED)
             self.gui.draw_text(
-                (313, 18), "OFFLINE", font=10, color=self.gui.COLOR_WHITE, anchor="mm"
+                (313, 18), _("OFFLINE"), font=10, color=self.gui.COLOR_WHITE, anchor="mm"
             )
 
         # Update available indicator
         if self._update_available and not (self.config and self.config.offline_mode):
+            update_label = _("v{version} available").format(version=self._update_version)
+            badge_width = max(104, self.gui.fontFile[10].size(update_label)[0] + 16)
             self.gui.draw_rectangle_r(
-                [276, 8, 380, 28], 10, fill=self.gui.COLOR_SUCCESS
+                [276, 8, 276 + badge_width, 28], 10, fill=self.gui.COLOR_SUCCESS
             )
             self.gui.draw_text(
-                (328, 18),
-                f"v{self._update_version} available",
+                (276 + badge_width // 2, 18),
+                update_label,
                 font=10,
                 color=self.gui.COLOR_WHITE,
                 anchor="mm",
@@ -792,14 +812,14 @@ class App:
         """Draw message when no emulators are found."""
         self.gui.draw_text(
             (320, 220),
-            "No Emulators Found",
+            _("No Emulators Found"),
             font=18,
             color=self.gui.COLOR_MUTED,
             anchor="mm",
         )
         self.gui.draw_text(
             (320, 250),
-            f"Check path: {self.config.roms_path}",
+            _("Check path: {path}").format(path=self.config.roms_path),
             font=11,
             color=self.gui.COLOR_MUTED,
             anchor="mm",
@@ -808,12 +828,17 @@ class App:
     def _draw_emulator_controls(self) -> None:
         """Draw control buttons for emulator screen."""
         y = 453
-        self._draw_button_pill((15, y), "ST", "All")
-        self._draw_button_pill((95, y), "A", "Select")
-        self._draw_button_pill((200, y), "X", "Delete")
-        self._draw_button_pill((300, y), "SE", "Backup")
-        self._draw_button_pill((420, y), "Y", "Settings")
-        self._draw_button_pill((540, y), "M", "Exit")
+        self.gui.draw_controls(
+            y,
+            [
+                (15, "ST", _("All")),
+                (95, "A", _("Select")),
+                (200, "X", _("Delete")),
+                (300, "SE", _("Backup")),
+                (420, "Y", _("Settings")),
+                (540, "M", _("Exit")),
+            ],
+        )
 
     def _handle_emulator_input(self, available_systems: List[str]) -> None:
         """Handle input for emulator selection screen."""
@@ -889,7 +914,7 @@ class App:
                 # ROM loading failed - show error and stay in emulator view
                 loading_image = self.gui.create_image()
                 self.gui.draw_active(loading_image)
-                self.gui.draw_log(f"Failed to load ROMs for {self.selected_system}")
+                self.gui.draw_log(_("Failed to load ROMs for {system}").format(system=self.selected_system))
                 self.gui.draw_paint()
                 time.sleep(self.LOG_WAIT)
                 self.skip_input_check = True
@@ -907,7 +932,7 @@ class App:
             # On error, show error message and stay in emulator view
             loading_image = self.gui.create_image()
             self.gui.draw_active(loading_image)
-            self.gui.draw_log(f"Error loading ROMs: {str(e)[:50]}...")
+            self.gui.draw_log(_("Error loading ROMs: {error}...").format(error=str(e)[:50]))
             self.gui.draw_paint()
             time.sleep(self.LOG_WAIT)
 
@@ -924,7 +949,7 @@ class App:
                 self.skip_input_check = True  # also redraws over the prompt
                 return
 
-            self.gui.draw_log(f"Deleting all {self.selected_system} media...")
+            self.gui.draw_log(_("Deleting all {system} media...").format(system=self.selected_system))
             self.gui.draw_paint()
 
             enabled_media_types = self.config_manager.get_enabled_media_types()
@@ -934,9 +959,9 @@ class App:
             # Clear cache after deleting system media
             self._clear_rom_cache()
 
-            self.gui.draw_log(f"Deleted all {self.selected_system} media")
+            self.gui.draw_log(_("Deleted all {system} media").format(system=self.selected_system))
         else:
-            self.gui.draw_log(f"Unknown system: {self.selected_system}")
+            self.gui.draw_log(_("Unknown system: {system}").format(system=self.selected_system))
 
         self.gui.draw_paint()
         self.skip_input_check = True
@@ -944,7 +969,7 @@ class App:
 
     def _confirm_delete_system_media(self, system: str) -> bool:
         """Blocking prompt: wiping a whole system's media can't be undone."""
-        self._show_overlay(f"Delete all {system} media?  A=yes  B=no")
+        self._show_overlay(_("Delete all {system} media?  A=yes  B=no").format(system=system))
         while True:
             input.check_input()
             if input.key_pressed("A"):
@@ -963,7 +988,7 @@ class App:
             return
 
         if self.config.offline_mode:
-            self._show_overlay("Offline mode — scraping disabled")
+            self._show_overlay(_("Offline mode — scraping disabled"))
             time.sleep(self.LOG_WAIT)
             self.skip_input_check = True
             return
@@ -980,7 +1005,11 @@ class App:
             return
 
         total_systems = len(chosen)
-        self._show_overlay(f"Scraping {total_systems} systems...")
+        self._show_overlay(
+            ngettext("Scraping {count} system...", "Scraping {count} systems...", total_systems).format(
+                count=total_systems
+            )
+        )
 
         systems_completed = 0
         systems_skipped = 0
@@ -989,7 +1018,9 @@ class App:
             # Check for cancellation between systems
             if input.check_input_nonblocking() and input.key_pressed("B"):
                 self._show_overlay(
-                    f"Cancelled after {systems_completed}/{total_systems} systems."
+                    _("Cancelled after {completed}/{total} systems.").format(
+                        completed=systems_completed, total=total_systems
+                    )
                 )
                 time.sleep(2)
                 break
@@ -997,7 +1028,11 @@ class App:
             self.selected_system = system_name
             self._clear_rom_cache()
 
-            self._show_overlay(f"[{i + 1}/{total_systems}] Loading {system_name}...")
+            self._show_overlay(
+                _("[{index}/{total}] Loading {system}...").format(
+                    index=i + 1, total=total_systems, system=system_name
+                )
+            )
 
             roms_data = self._prepare_roms_data()
             if roms_data is None or not roms_data.roms_to_scrape:
@@ -1005,9 +1040,13 @@ class App:
                 systems_skipped += 1
                 continue
 
+            count = len(roms_data.roms_to_scrape)
             self._show_overlay(
-                f"[{i + 1}/{total_systems}] Scraping {system_name} "
-                f"({len(roms_data.roms_to_scrape)} ROMs)..."
+                ngettext(
+                    "[{index}/{total}] Scraping {system} ({count} ROM)...",
+                    "[{index}/{total}] Scraping {system} ({count} ROMs)...",
+                    count,
+                ).format(index=i + 1, total=total_systems, system=system_name, count=count)
             )
 
             self._scrape_all_roms(roms_data)
@@ -1015,8 +1054,9 @@ class App:
             if self._scrape_cancelled.is_set():
                 systems_completed += 1
                 self._show_overlay(
-                    f"Cancelled during {system_name}. "
-                    f"Completed {systems_completed}/{total_systems} systems."
+                    _("Cancelled during {system}. Completed {completed}/{total} systems.").format(
+                        system=system_name, completed=systems_completed, total=total_systems
+                    )
                 )
                 time.sleep(2)
                 break
@@ -1025,8 +1065,9 @@ class App:
 
         else:
             self._show_overlay(
-                f"All systems done! {systems_completed} scraped, "
-                f"{systems_skipped} skipped."
+                _("All systems done! {completed} scraped, {skipped} skipped.").format(
+                    completed=systems_completed, skipped=systems_skipped
+                )
             )
             time.sleep(2)
 
@@ -1082,7 +1123,7 @@ class App:
             logger.log_error(f"Error in load_roms: {e}")
             # On error, revert to emulator view
             self.current_window = "emulators"
-            self.gui.draw_log(f"ROM loading error: {str(e)[:50]}...")
+            self.gui.draw_log(_("ROM loading error: {error}...").format(error=str(e)[:50]))
             self.gui.draw_paint()
             time.sleep(self.LOG_WAIT)
 
@@ -1092,7 +1133,7 @@ class App:
             # Get ROM list
             roms_list = self.rom_manager.get_roms(self.selected_system)
             if not roms_list:
-                self.gui.draw_log(f"No roms found in {self.selected_system}...")
+                self.gui.draw_log(_("No roms found in {system}...").format(system=self.selected_system))
                 self.gui.draw_paint()
                 time.sleep(self.LOG_WAIT)
                 return None
@@ -1100,7 +1141,7 @@ class App:
             # Get system configuration
             system_config = self.config.systems_mapping.get(self.selected_system)
             if not system_config:
-                self.gui.draw_log("System is unknown...")
+                self.gui.draw_log(_("System is unknown..."))
                 self.gui.draw_paint()
                 time.sleep(self.LOG_WAIT)
                 return None
@@ -1125,7 +1166,7 @@ class App:
             )
 
             if not roms_to_scrape and not self.config.show_scraped_roms:
-                self.gui.draw_log("No roms with missing media found...")
+                self.gui.draw_log(_("No roms with missing media found..."))
                 self.gui.draw_paint()
                 time.sleep(self.LOG_WAIT)
                 return None
@@ -1242,8 +1283,8 @@ class App:
         """
         new_value = not self.config.show_scraped_roms
         self.config_manager.persist_setting("show_scraped_roms", new_value)
-        label = "all" if new_value else "missing media only"
-        self.gui.draw_log(f"Showing {label}")
+        message = _("Showing all") if new_value else _("Showing missing media only")
+        self.gui.draw_log(message)
         self.gui.draw_paint()
         # Invalidate caches so the list rebuilds with the new filter
         self.cached_roms_data = None
@@ -1266,7 +1307,7 @@ class App:
 
     def _warn_no_media_enabled(self) -> None:
         """Tell the user nothing will be scraped and bail gracefully."""
-        self.gui.draw_log("Enable Box, Preview, Synopsis or Video in Settings")
+        self.gui.draw_log(_("Enable Box, Preview, Synopsis or Video in Settings"))
         self.gui.draw_paint()
         time.sleep(self.LOG_WAIT * 2)
         self.skip_input_check = True
@@ -1277,7 +1318,7 @@ class App:
             return
 
         if self.config.offline_mode:
-            self.gui.draw_log("Offline mode — scraping disabled")
+            self.gui.draw_log(_("Offline mode — scraping disabled"))
             self.gui.draw_paint()
             time.sleep(self.LOG_WAIT)
             self.skip_input_check = True
@@ -1289,31 +1330,31 @@ class App:
 
         self._scrape_cancelled.clear()
         rom = roms_data.roms_to_scrape[self.roms_selected_position]
-        self.gui.draw_log(f"Scraping {rom.name}...")
+        self.gui.draw_log(_("Scraping {name}...").format(name=rom.name))
         self.gui.draw_paint()
 
         try:
-            scraped_box, scraped_preview, scraped_synopsis, _ = self._process_rom(
+            scraped_box, scraped_preview, scraped_synopsis = self._process_rom(
                 rom, roms_data
-            )
+            )[:3]
             if not scraped_box and not scraped_preview and not scraped_synopsis:
                 # Nothing was scraped — offer refine search
-                self.gui.draw_log("Not found. Press A to search manually.")
+                self.gui.draw_log(_("Not found. Press A to search manually."))
                 self.gui.draw_paint()
                 self._offer_refine_search(rom, roms_data)
                 self.skip_input_check = True
                 return
-            self.gui.draw_log(f"Completed scraping {rom.name}")
+            self.gui.draw_log(_("Completed scraping {name}").format(name=rom.name))
             self._clear_rom_cache()
         except exceptions.RateLimitError as e:
             logger.log_error(f"Rate limit error for ROM {rom.name}: {e}")
-            self.gui.draw_log("API Rate limit exceeded. Check logs for details.")
+            self.gui.draw_log(_("API Rate limit exceeded. Check logs for details."))
         except exceptions.ForbiddenError as e:
             logger.log_error(f"API access forbidden for ROM {rom.name}: {e}")
-            self.gui.draw_log("API access forbidden. Check your credentials.")
+            self.gui.draw_log(_("API access forbidden. Check your credentials."))
         except Exception as e:
             logger.log_error(f"Error scraping ROM {rom.name}: {e}")
-            self.gui.draw_log(f"Error scraping {rom.name}: {str(e)[:50]}...")
+            self.gui.draw_log(_("Error scraping {name}: {error}...").format(name=rom.name, error=str(e)[:50]))
 
         self.gui.draw_paint()
         time.sleep(self.LOG_WAIT)
@@ -1332,14 +1373,14 @@ class App:
 
         kb = VirtualKeyboard(
             self.gui,
-            title="Search ROM",
+            title=_("Search ROM"),
             initial=rom.name,
         )
         query = kb.run()
         if not query:
             return
 
-        self.gui.draw_log(f"Searching for '{query[:30]}'...")
+        self.gui.draw_log(_("Searching for '{query}'...").format(query=query[:30]))
         self.gui.draw_paint()
 
         try:
@@ -1355,17 +1396,17 @@ class App:
                 # Wrap search result in the format expected by fetch_* functions
                 game = {"response": {"jeu": search_result}}
                 name = str(search_result.get("nom", "Unknown"))[:40]
-                self.gui.draw_log(f"Found: {name}")
+                self.gui.draw_log(_("Found: {name}").format(name=name))
                 self.gui.draw_paint()
                 time.sleep(1)
                 self._process_rom_with_game(rom, roms_data, game)
-                self.gui.draw_log(f"Completed scraping {rom.name}")
+                self.gui.draw_log(_("Completed scraping {name}").format(name=rom.name))
                 self._clear_rom_cache()
             else:
-                self.gui.draw_log("No results found")
+                self.gui.draw_log(_("No results found"))
         except Exception as e:
             logger.log_error(f"Refine search error: {e}")
-            self.gui.draw_log(f"Search error: {str(e)[:40]}")
+            self.gui.draw_log(_("Search error: {error}").format(error=str(e)[:40]))
 
         self.gui.draw_paint()
         time.sleep(self.LOG_WAIT)
@@ -1421,7 +1462,7 @@ class App:
         # Clear cache after deleting media to ensure fresh data on next load
         self._clear_rom_cache()
 
-        self.gui.draw_log(f"Deleted media for {rom.name}")
+        self.gui.draw_log(_("Deleted media for {name}").format(name=rom.name))
         self.gui.draw_paint()
         time.sleep(self.LOG_WAIT)
         self.skip_input_check = True
@@ -1452,7 +1493,7 @@ class App:
 
     def _confirm_exit_during_scrape(self) -> bool:
         """Blocking prompt shown when the user hits MENU mid-batch."""
-        self.gui.draw_log("Batch in progress. Exit anyway? A=yes  B=keep scraping")
+        self.gui.draw_log(_("Batch in progress. Exit anyway? A=yes  B=keep scraping"))
         self.gui.draw_paint()
         while True:
             input.check_input()
@@ -1480,10 +1521,20 @@ class App:
 
         cache_stats = self.cache_manager.get_stats()
 
-        self.gui.draw_log(f"Starting batch scraping of {total_roms} ROMs...")
         self.gui.draw_log(
-            f"API cache: {cache_stats.get('api_cache_size', 0)} entries, "
-            f"{cache_stats.get('hit_rate_percent', 0):.1f}% hit rate"
+            ngettext(
+                "Starting batch scraping of {count} ROM...",
+                "Starting batch scraping of {count} ROMs...",
+                total_roms,
+            ).format(count=total_roms)
+        )
+        entries = cache_stats.get("api_cache_size", 0)
+        self.gui.draw_log(
+            ngettext(
+                "API cache: {entries} entry, hit rate: {hit_rate:.1f}%",
+                "API cache: {entries} entries, hit rate: {hit_rate:.1f}%",
+                entries,
+            ).format(entries=entries, hit_rate=cache_stats.get("hit_rate_percent", 0))
         )
         self.gui.draw_paint()
 
@@ -1517,7 +1568,7 @@ class App:
                     if self._check_scrape_cancelled():
                         cancelled = True
                         logger.log_info("Batch scraping cancelled by user")
-                        self.gui.draw_log("Cancelling... waiting for active threads")
+                        self.gui.draw_log(_("Cancelling... waiting for active threads"))
                         self.gui.draw_paint()
                         for f in pending:
                             f.cancel()
@@ -1606,24 +1657,31 @@ class App:
             time_str = (
                 f"{total_time:.0f}s" if total_time < 60 else f"{total_time/60:.1f}m"
             )
-            fail_str = f", {failed} failed" if failed else ""
-
             if cancelled:
-                self._show_overlay(
-                    f"Cancelled: {completed}/{total_roms} scraped{fail_str} in {time_str}"
+                template = (
+                    _("Cancelled: {completed}/{total} scraped, {failed} failed in {duration}")
+                    if failed
+                    else _("Cancelled: {completed}/{total} scraped in {duration}")
                 )
             elif quota_exceeded:
-                self._show_overlay(
-                    f"Quota hit: {completed} scraped{fail_str} in {time_str}"
+                template = (
+                    _("Quota hit: {completed} scraped, {failed} failed in {duration}")
+                    if failed
+                    else _("Quota hit: {completed} scraped in {duration}")
                 )
             else:
-                self._show_overlay(
-                    f"Done: {completed}/{total_roms} scraped{fail_str} in {time_str}"
+                template = (
+                    _("Done: {completed}/{total} scraped, {failed} failed in {duration}")
+                    if failed
+                    else _("Done: {completed}/{total} scraped in {duration}")
                 )
+            self._show_overlay(
+                template.format(completed=completed, total=total_roms, failed=failed, duration=time_str)
+            )
 
         except Exception as e:
             logger.log_error(f"Error in batch scraping: {e}")
-            self._show_overlay(f"Error: {str(e)[:40]}")
+            self._show_overlay(_("Error: {error}").format(error=str(e)[:40]))
 
         finally:
             input.stop_nonblocking()
@@ -1674,21 +1732,28 @@ class App:
         elapsed = time.time() - start_time
         eta = (elapsed / processed) * (total - processed)
         hit_rate = self.cache_manager.get_stats().get("hit_rate_percent", 0)
-        msg = (
-            f"{processed}/{total} • {self._fmt_duration(elapsed)} / "
-            f"ETA {self._fmt_duration(eta)} • cache {hit_rate:.0f}% • "
-            f"[B] Cancel"
-        )
+        template = N_("{processed}/{total} • {elapsed} / ETA {eta} • cache {hit_rate:.0f}% • [B] Cancel")
+        values = {
+            "processed": processed,
+            "total": total,
+            "elapsed": self._fmt_duration(elapsed),
+            "eta": self._fmt_duration(eta),
+            "hit_rate": hit_rate,
+        }
         if log:
-            logger.log_info(msg)
-        self.gui.draw_log_with_progress(msg, processed / total)
+            logger.log_info(template.format(**values))
+        self.gui.draw_log_with_progress(_(template).format(**values), processed / total)
         self.gui.draw_paint()
 
     def _offer_retry_failed(self, failed_roms: List[Rom], roms_data: RomsData) -> None:
         """Prompt the user to retry ROMs that failed during batch scraping."""
         count = len(failed_roms)
         self.gui.draw_log(
-            f"{count} ROM{'s' if count != 1 else ''} failed. A=retry B=skip"
+            ngettext(
+                "{count} ROM failed. A=retry B=skip",
+                "{count} ROMs failed. A=retry B=skip",
+                count,
+            ).format(count=count)
         )
         self.gui.draw_paint()
 
@@ -1947,14 +2012,17 @@ class App:
 
         # Total ROMs badge
         total = len(roms_data.roms_list)
+        total_label = ngettext("{count} ROM", "{count} ROMs", total).format(count=total)
+        badge_x = max(160, 20 + self.gui.fontFile[18].size(self.selected_system.upper())[0] + 12)
+        badge_width = max(70, self.gui.fontFile[11].size(total_label)[0] + 16)
         self.gui.draw_rectangle_r(
-            [160, 8, 230, 28],
+            [badge_x, 8, badge_x + badge_width, 28],
             10,
             fill=self.gui.COLOR_SECONDARY_LIGHT,
         )
         self.gui.draw_text(
-            (195, 18),
-            f"{total} ROMs",
+            (badge_x + badge_width // 2, 18),
+            total_label,
             font=11,
             color=self.gui.COLOR_MUTED,
             anchor="mm",
@@ -1963,11 +2031,14 @@ class App:
         # Missing media stats on the right
         stats = []
         if self.config.box_enabled and roms_data.roms_without_box:
-            stats.append(f"B:{len(roms_data.roms_without_box)}")
+            badge = pgettext("media badge", "B")
+            stats.append(f"{badge}:{len(roms_data.roms_without_box)}")
         if self.config.preview_enabled and roms_data.roms_without_preview:
-            stats.append(f"P:{len(roms_data.roms_without_preview)}")
+            badge = pgettext("media badge", "P")
+            stats.append(f"{badge}:{len(roms_data.roms_without_preview)}")
         if self.config.synopsis_enabled and roms_data.roms_without_synopsis:
-            stats.append(f"T:{len(roms_data.roms_without_synopsis)}")
+            badge = pgettext("media badge", "T")
+            stats.append(f"{badge}:{len(roms_data.roms_without_synopsis)}")
 
         if stats:
             missing_text = "  ".join(stats)
@@ -2054,11 +2125,11 @@ class App:
         badge_x = 615
         badges = []
         if self.config.box_enabled:
-            badges.append(("B", has_box))
+            badges.append((pgettext("media badge", "B"), has_box))
         if self.config.preview_enabled:
-            badges.append(("P", has_preview))
+            badges.append((pgettext("media badge", "P"), has_preview))
         if self.config.synopsis_enabled:
-            badges.append(("T", has_text))
+            badges.append((pgettext("media badge", "T"), has_text))
 
         for label, has_it in reversed(badges):
             color = self.gui.COLOR_SUCCESS if has_it else self.gui.COLOR_SECONDARY_LIGHT
@@ -2082,38 +2153,19 @@ class App:
         # SE label tracks the state that SELECT will switch to — clearer
         # than a generic "Filter".
         filter_label = (
-            "Missing" if (self.config and self.config.show_scraped_roms) else "All"
+            _("Missing") if (self.config and self.config.show_scraped_roms) else _("All")
         )
-        self._draw_button_pill((10, y), "ST", "All")
-        self._draw_button_pill((78, y), "A", "Scrape")
-        self._draw_button_pill((150, y), "X", "Del")
-        self._draw_button_pill((210, y), "Y", "View")
-        self._draw_button_pill((275, y), "SE", filter_label)
-        self._draw_button_pill((370, y), "B", "Back")
-        self._draw_button_pill((445, y), "M", "Exit")
-
-    def _draw_button_pill(self, pos: Tuple[int, int], button: str, text: str) -> None:
-        """Draw a modern pill-shaped button with label."""
-        # Button key circle/pill
-        btn_w = max(22, len(button) * 11 + 8)
-        self.gui.draw_rectangle_r(
-            (pos[0], pos[1], pos[0] + btn_w, pos[1] + 22),
-            11,
-            fill=self.gui.COLOR_PRIMARY_DARK,
-        )
-        self.gui.draw_text(
-            (pos[0] + btn_w // 2, pos[1] + 11),
-            button,
-            font=12,
-            anchor="mm",
-        )
-        # Label text
-        self.gui.draw_text(
-            (pos[0] + btn_w + 5, pos[1] + 11),
-            text,
-            font=13,
-            color=self.gui.COLOR_MUTED,
-            anchor="lm",
+        self.gui.draw_controls(
+            y,
+            [
+                (10, "ST", _("All")),
+                (78, "A", _("Scrape")),
+                (150, "X", _("Del")),
+                (210, "Y", _("View")),
+                (275, "SE", filter_label),
+                (370, "B", _("Back")),
+                (445, "M", _("Exit")),
+            ],
         )
 
     def _show_rom_detail(self, roms_data: RomsData) -> None:
@@ -2219,7 +2271,8 @@ class App:
                 roms_data.box_dir,
                 rom.name,
                 has_box,
-                "Box Art",
+                _("Box Art"),
+                _("No Box Art"),
                 20,
                 img_y,
                 285,
@@ -2229,7 +2282,8 @@ class App:
                 roms_data.preview_dir,
                 rom.name,
                 has_preview,
-                "Preview",
+                _("Preview"),
+                _("No Preview"),
                 325,
                 img_y,
                 295,
@@ -2241,7 +2295,8 @@ class App:
                 roms_data.box_dir,
                 rom.name,
                 has_box,
-                "Box Art",
+                _("Box Art"),
+                _("No Box Art"),
                 120,
                 img_y,
                 400,
@@ -2253,7 +2308,8 @@ class App:
                 roms_data.preview_dir,
                 rom.name,
                 has_preview,
-                "Preview",
+                _("Preview"),
+                _("No Preview"),
                 80,
                 img_y,
                 480,
@@ -2278,7 +2334,7 @@ class App:
             # Synopsis header
             self.gui.draw_text(
                 (25, synopsis_y),
-                "Synopsis",
+                _("Synopsis"),
                 font=14,
                 color=self.gui.COLOR_PRIMARY,
             )
@@ -2301,7 +2357,7 @@ class App:
             elif not has_text:
                 self.gui.draw_text(
                     (25, synopsis_y + 25),
-                    "Not yet scraped",
+                    _("Not yet scraped"),
                     font=11,
                     color=self.gui.COLOR_MUTED,
                 )
@@ -2323,9 +2379,10 @@ class App:
                     )
                     for i, (key, value) in enumerate(visible_meta):
                         ly = meta_y + 8 + i * 18
+                        label = _(METADATA_LABELS[key]) if key in METADATA_LABELS else key
                         self.gui.draw_text(
                             (30, ly),
-                            f"{key}:",
+                            f"{label}:",
                             font=11,
                             color=self.gui.COLOR_PRIMARY,
                         )
@@ -2349,10 +2406,20 @@ class App:
             or (self.config.synopsis_enabled and not has_text)
         )
         if missing_media:
-            self._draw_button_pill((15, y), "A", "Scrape")
-            self._draw_button_pill((130, y), "B", "Back")
+            self.gui.draw_controls(
+                y,
+                [
+                    (15, "A", _("Scrape")),
+                    (130, "B", _("Back")),
+                ],
+            )
         else:
-            self._draw_button_pill((15, y), "B", "Back")
+            self.gui.draw_controls(
+                y,
+                [
+                    (15, "B", _("Back")),
+                ],
+            )
 
         self.gui.draw_paint()
 
@@ -2362,6 +2429,7 @@ class App:
         rom_name: str,
         has_media: bool,
         label: str,
+        missing_label: str,
         x: int,
         y: int,
         max_w: int,
@@ -2389,7 +2457,7 @@ class App:
             else:
                 self.gui.draw_text(
                     (x + max_w // 2, y + max_h // 2),
-                    "Load error",
+                    _("Load error"),
                     font=11,
                     color=self.gui.COLOR_MUTED,
                     anchor="mm",
@@ -2397,7 +2465,7 @@ class App:
         else:
             self.gui.draw_text(
                 (x + max_w // 2, y + max_h // 2),
-                f"No {label}",
+                missing_label,
                 font=13,
                 color=self.gui.COLOR_MUTED,
                 anchor="mm",
@@ -2478,6 +2546,7 @@ class App:
 
 
 if __name__ == "__main__":
+    configure()
     app = App()
 
     # argv[1] is screen resolution (e.g. "640x480")

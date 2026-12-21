@@ -1,0 +1,610 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Artie 4.1.1\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/app.py:48
+msgid "Genre"
+msgstr "Genre"
+
+#: src/app.py:49
+msgid "Developer"
+msgstr "Ontwikkelaar"
+
+#: src/app.py:50
+msgid "Publisher"
+msgstr "Uitgever"
+
+#: src/app.py:51
+msgid "Players"
+msgstr "Spelers"
+
+#: src/app.py:52
+msgid "Released"
+msgstr "Uitgebracht"
+
+#: src/app.py:241
+msgid "Loading..."
+msgstr "Bezig met laden..."
+
+#: src/app.py:254 src/app.py:669
+msgid "ARTIE SCRAPER"
+msgstr "ARTIE SCRAPER"
+
+#: src/app.py:279
+msgid "Checking credentials..."
+msgstr "Aanmeldgegevens worden gecontroleerd..."
+
+#: src/app.py:404
+msgid "No download URL available for update"
+msgstr "Geen download-URL beschikbaar voor de update"
+
+#: src/app.py:409
+#, python-brace-format
+msgid "Downloading v{version}..."
+msgstr "Versie {version} wordt gedownload..."
+
+#: src/app.py:414
+#, python-brace-format
+msgid "Updated to v{version}! Restarting..."
+msgstr "Bijgewerkt naar v{version}! Bezig met herstarten..."
+
+#: src/app.py:420
+msgid "Update failed. Check logs for details."
+msgstr "Update mislukt. Raadpleeg de logboeken."
+
+#: src/app.py:444
+msgid "Credentials required. Exiting..."
+msgstr "Aanmeldgegevens vereist. Bezig met afsluiten..."
+
+#: src/app.py:480
+msgid "Backing up to SD2..."
+msgstr "Back-up wordt gemaakt op SD2..."
+
+#: src/app.py:487
+#, python-brace-format
+msgid "Backup done: {copied} copied, {skipped} unchanged, {errors} error"
+msgid_plural "Backup done: {copied} copied, {skipped} unchanged, {errors} errors"
+msgstr[0] "Back-up voltooid: {copied} gekopieerd, {skipped} ongewijzigd, {errors} fout"
+msgstr[1] "Back-up voltooid: {copied} gekopieerd, {skipped} ongewijzigd, {errors} fouten"
+
+#: src/app.py:493
+#, python-brace-format
+msgid "Backup done: {copied} copied, {skipped} unchanged"
+msgstr "Back-up voltooid: {copied} gekopieerd, {skipped} ongewijzigd"
+
+#: src/app.py:501
+#, python-brace-format
+msgid "Backup failed: {error}"
+msgstr "Back-up mislukt: {error}"
+
+#: src/app.py:531
+#, python-brace-format
+msgid "Application error: {error}"
+msgstr "Toepassingsfout: {error}"
+
+#: src/app.py:657
+#, python-brace-format
+msgid "Failed to load emulators: {error}"
+msgstr "Emulators laden mislukt: {error}"
+
+#: src/app.py:703
+msgid "OFFLINE"
+msgstr "OFFLINE"
+
+#: src/app.py:708
+#, python-brace-format
+msgid "v{version} available"
+msgstr "v{version} beschikbaar"
+
+#: src/app.py:815
+msgid "No Emulators Found"
+msgstr "Geen emulators gevonden"
+
+#: src/app.py:822
+#, python-brace-format
+msgid "Check path: {path}"
+msgstr "Controleer het pad: {path}"
+
+#: src/app.py:834 src/app.py:2156 src/app.py:2161 src/settings.py:745
+msgid "All"
+msgstr "Alles"
+
+#: src/app.py:835
+msgid "Select"
+msgstr "Selecteren"
+
+#: src/app.py:836
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: src/app.py:837
+msgid "Backup"
+msgstr "Back-up"
+
+#: src/app.py:838
+msgid "Settings"
+msgstr "Instellingen"
+
+#: src/app.py:839 src/app.py:2167
+msgid "Exit"
+msgstr "Afsluiten"
+
+#: src/app.py:917
+#, python-brace-format
+msgid "Failed to load ROMs for {system}"
+msgstr "ROM's laden voor {system} mislukt"
+
+#: src/app.py:935
+#, python-brace-format
+msgid "Error loading ROMs: {error}..."
+msgstr "Fout bij het laden van ROM's: {error}..."
+
+#: src/app.py:952
+#, python-brace-format
+msgid "Deleting all {system} media..."
+msgstr "Alle media voor {system} worden verwijderd..."
+
+#: src/app.py:962
+#, python-brace-format
+msgid "Deleted all {system} media"
+msgstr "Alle media voor {system} zijn verwijderd"
+
+#: src/app.py:964
+#, python-brace-format
+msgid "Unknown system: {system}"
+msgstr "Onbekend systeem: {system}"
+
+#: src/app.py:972
+#, python-brace-format
+msgid "Delete all {system} media?  A=yes  B=no"
+msgstr "Alle media voor {system} verwijderen?  A=ja  B=nee"
+
+#: src/app.py:991 src/app.py:1321
+msgid "Offline mode — scraping disabled"
+msgstr "Offlinemodus — scrapen uitgeschakeld"
+
+#: src/app.py:1009
+#, python-brace-format
+msgid "Scraping {count} system..."
+msgid_plural "Scraping {count} systems..."
+msgstr[0] "{count} systeem wordt gescrapet..."
+msgstr[1] "{count} systemen worden gescrapet..."
+
+#: src/app.py:1021
+#, python-brace-format
+msgid "Cancelled after {completed}/{total} systems."
+msgstr "Geannuleerd na {completed}/{total} systemen."
+
+#: src/app.py:1032
+#, python-brace-format
+msgid "[{index}/{total}] Loading {system}..."
+msgstr "[{index}/{total}] {system} wordt geladen..."
+
+#: src/app.py:1045
+#, python-brace-format
+msgid "[{index}/{total}] Scraping {system} ({count} ROM)..."
+msgid_plural "[{index}/{total}] Scraping {system} ({count} ROMs)..."
+msgstr[0] "[{index}/{total}] {system} ({count} ROM) wordt gescrapet..."
+msgstr[1] "[{index}/{total}] {system} ({count} ROM's) wordt gescrapet..."
+
+#: src/app.py:1057
+#, python-brace-format
+msgid "Cancelled during {system}. Completed {completed}/{total} systems."
+msgstr "Geannuleerd tijdens {system}. {completed}/{total} systemen voltooid."
+
+#: src/app.py:1068
+#, python-brace-format
+msgid "All systems done! {completed} scraped, {skipped} skipped."
+msgstr "Alle systemen voltooid! {completed} gescrapet, {skipped} overgeslagen."
+
+#: src/app.py:1126
+#, python-brace-format
+msgid "ROM loading error: {error}..."
+msgstr "Fout bij het laden van ROM's: {error}..."
+
+#: src/app.py:1136
+#, python-brace-format
+msgid "No roms found in {system}..."
+msgstr "Geen ROM's gevonden in {system}..."
+
+#: src/app.py:1144
+msgid "System is unknown..."
+msgstr "Systeem is onbekend..."
+
+#: src/app.py:1169
+msgid "No roms with missing media found..."
+msgstr "Geen ROM's met ontbrekende media gevonden..."
+
+#: src/app.py:1286
+msgid "Showing all"
+msgstr "Alle ROM's worden weergegeven"
+
+#: src/app.py:1286
+msgid "Showing missing media only"
+msgstr "Enkel ROM's met ontbrekende media worden weergegeven"
+
+#: src/app.py:1310
+msgid "Enable Box, Preview, Synopsis or Video in Settings"
+msgstr "Schakel omslagafbeeldingen, voorbeelden, beschrijvingen of video in bij de instellingen"
+
+#: src/app.py:1333
+#, python-brace-format
+msgid "Scraping {name}..."
+msgstr "{name} wordt gescrapet..."
+
+#: src/app.py:1342
+msgid "Not found. Press A to search manually."
+msgstr "Niet gevonden. Druk op A om handmatig te zoeken."
+
+#: src/app.py:1347 src/app.py:1403
+#, python-brace-format
+msgid "Completed scraping {name}"
+msgstr "{name} is gescrapet"
+
+#: src/app.py:1351
+msgid "API Rate limit exceeded. Check logs for details."
+msgstr "API-verzoeklimiet overschreden. Raadpleeg de logboeken."
+
+#: src/app.py:1354
+msgid "API access forbidden. Check your credentials."
+msgstr "Geen toegang tot de API. Controleer je aanmeldgegevens."
+
+#: src/app.py:1357
+#, python-brace-format
+msgid "Error scraping {name}: {error}..."
+msgstr "Fout bij het scrapen van {name}: {error}..."
+
+#: src/app.py:1376
+msgid "Search ROM"
+msgstr "ROM zoeken"
+
+#: src/app.py:1383
+#, python-brace-format
+msgid "Searching for '{query}'..."
+msgstr "Bezig met zoeken naar '{query}'..."
+
+#: src/app.py:1399
+#, python-brace-format
+msgid "Found: {name}"
+msgstr "Gevonden: {name}"
+
+#: src/app.py:1406
+msgid "No results found"
+msgstr "Geen resultaten gevonden"
+
+#: src/app.py:1409
+#, python-brace-format
+msgid "Search error: {error}"
+msgstr "Zoekfout: {error}"
+
+#: src/app.py:1465
+#, python-brace-format
+msgid "Deleted media for {name}"
+msgstr "Media voor {name} verwijderd"
+
+#: src/app.py:1496
+msgid "Batch in progress. Exit anyway? A=yes  B=keep scraping"
+msgstr "Bezig met scrapen. Toch afsluiten? A=ja  B=verder scrapen"
+
+#: src/app.py:1525
+#, python-brace-format
+msgid "Starting batch scraping of {count} ROM..."
+msgid_plural "Starting batch scraping of {count} ROMs..."
+msgstr[0] "Scrapen van {count} ROM wordt gestart..."
+msgstr[1] "Scrapen van {count} ROM's wordt gestart..."
+
+#: src/app.py:1533
+#, python-brace-format
+msgid "API cache: {entries} entry, hit rate: {hit_rate:.1f}%"
+msgid_plural "API cache: {entries} entries, hit rate: {hit_rate:.1f}%"
+msgstr[0] "API-cache: {entries} item, trefpercentage: {hit_rate:.1f}%"
+msgstr[1] "API-cache: {entries} items, trefpercentage: {hit_rate:.1f}%"
+
+#: src/app.py:1571
+msgid "Cancelling... waiting for active threads"
+msgstr "Bezig met annuleren... wachten op actieve threads"
+
+#: src/app.py:1662
+#, python-brace-format
+msgid "Cancelled: {completed}/{total} scraped, {failed} failed in {duration}"
+msgstr "Geannuleerd: {completed}/{total} gescrapet, {failed} mislukt in {duration}"
+
+#: src/app.py:1664
+#, python-brace-format
+msgid "Cancelled: {completed}/{total} scraped in {duration}"
+msgstr "Geannuleerd: {completed}/{total} gescrapet in {duration}"
+
+#: src/app.py:1668
+#, python-brace-format
+msgid "Quota hit: {completed} scraped, {failed} failed in {duration}"
+msgstr "Quota bereikt: {completed} gescrapet, {failed} mislukt in {duration}"
+
+#: src/app.py:1670
+#, python-brace-format
+msgid "Quota hit: {completed} scraped in {duration}"
+msgstr "Quota bereikt: {completed} gescrapet in {duration}"
+
+#: src/app.py:1674
+#, python-brace-format
+msgid "Done: {completed}/{total} scraped, {failed} failed in {duration}"
+msgstr "Voltooid: {completed}/{total} gescrapet, {failed} mislukt in {duration}"
+
+#: src/app.py:1676
+#, python-brace-format
+msgid "Done: {completed}/{total} scraped in {duration}"
+msgstr "Voltooid: {completed}/{total} gescrapet in {duration}"
+
+#: src/app.py:1684
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "Fout: {error}"
+
+#: src/app.py:1735
+#, python-brace-format
+msgid "{processed}/{total} • {elapsed} / ETA {eta} • cache {hit_rate:.0f}% • [B] Cancel"
+msgstr "{processed}/{total} • {elapsed} / nog {eta} • cache {hit_rate:.0f}% • [B] Annuleren"
+
+#: src/app.py:1752
+#, python-brace-format
+msgid "{count} ROM failed. A=retry B=skip"
+msgid_plural "{count} ROMs failed. A=retry B=skip"
+msgstr[0] "{count} ROM mislukt. A=opnieuw B=overslaan"
+msgstr[1] "{count} ROM's mislukt. A=opnieuw B=overslaan"
+
+#: src/app.py:2015
+#, python-brace-format
+msgid "{count} ROM"
+msgid_plural "{count} ROMs"
+msgstr[0] "{count} ROM"
+msgstr[1] "{count} ROM's"
+
+#. Keep this to one character: box art.
+#: src/app.py:2034 src/app.py:2128
+msgctxt "media badge"
+msgid "B"
+msgstr "O"
+
+#. Keep this to one character: preview.
+#: src/app.py:2037 src/app.py:2130
+msgctxt "media badge"
+msgid "P"
+msgstr "V"
+
+#. Keep this to one character: synopsis text.
+#: src/app.py:2040 src/app.py:2132
+msgctxt "media badge"
+msgid "T"
+msgstr "T"
+
+#: src/app.py:2156
+msgid "Missing"
+msgstr "Ontbreekt"
+
+#: src/app.py:2162 src/app.py:2412
+msgid "Scrape"
+msgstr "Scrapen"
+
+#: src/app.py:2163 src/settings.py:309
+msgid "Del"
+msgstr "Wissen"
+
+#: src/app.py:2164
+msgid "View"
+msgstr "Bekijken"
+
+#: src/app.py:2166 src/app.py:2413 src/app.py:2420 src/settings.py:523
+msgid "Back"
+msgstr "Terug"
+
+#: src/app.py:2274 src/app.py:2298 src/settings.py:69
+msgid "Box Art"
+msgstr "Omslagafbeelding"
+
+#: src/app.py:2275 src/app.py:2299
+msgid "No Box Art"
+msgstr "Geen omslagafbeelding"
+
+#: src/app.py:2285 src/app.py:2311 src/settings.py:85
+msgid "Preview"
+msgstr "Voorbeeld"
+
+#: src/app.py:2286 src/app.py:2312
+msgid "No Preview"
+msgstr "Geen voorbeeld"
+
+#: src/app.py:2337 src/settings.py:101
+msgid "Synopsis"
+msgstr "Beschrijving"
+
+#: src/app.py:2360
+msgid "Not yet scraped"
+msgstr "Nog niet gescrapet"
+
+#: src/app.py:2460
+msgid "Load error"
+msgstr "Laadfout"
+
+#: src/backup.py:140
+msgid "SD2 not found - insert second SD card"
+msgstr "SD2 niet gevonden - plaats de tweede SD-kaart"
+
+#: src/graphic.py:160
+msgid "Artie Scraper"
+msgstr "Artie Scraper"
+
+#: src/settings.py:39
+msgid "dark"
+msgstr "Donker"
+
+#: src/settings.py:39
+msgid "light"
+msgstr "Licht"
+
+#: src/settings.py:41
+msgid "debug"
+msgstr "Debug"
+
+#: src/settings.py:42
+msgid "info"
+msgstr "Info"
+
+#: src/settings.py:43
+msgid "warning"
+msgstr "Waarschuwing"
+
+#: src/settings.py:44
+msgid "error"
+msgstr "Fout"
+
+#: src/settings.py:58 src/settings.py:59
+msgid "Account"
+msgstr "Account"
+
+#: src/settings.py:58
+msgid "Username"
+msgstr "Gebruikersnaam"
+
+#: src/settings.py:59
+msgid "Password"
+msgstr "Wachtwoord"
+
+#: src/settings.py:60 src/settings.py:61 src/settings.py:63
+msgid "Scraping"
+msgstr "Scrapen"
+
+#: src/settings.py:60
+msgid "Threads"
+msgstr "Threads"
+
+#: src/settings.py:61
+msgid "Show All ROMs"
+msgstr "Alle ROM's weergeven"
+
+#: src/settings.py:65
+msgid "Region Priority"
+msgstr "Regiovoorkeur"
+
+#: src/settings.py:69 src/settings.py:71 src/settings.py:77 src/settings.py:79 src/settings.py:85 src/settings.py:87 src/settings.py:93 src/settings.py:95 src/settings.py:101 src/settings.py:103 src/settings.py:113
+msgid "Media"
+msgstr "Media"
+
+#: src/settings.py:73
+msgid "Box Type"
+msgstr "Omslagtype"
+
+#: src/settings.py:77 src/settings.py:81
+msgid "Box Mask"
+msgstr "Omslagmasker"
+
+#: src/settings.py:89
+msgid "Preview Type"
+msgstr "Voorbeeldtype"
+
+#: src/settings.py:93 src/settings.py:97
+msgid "Preview Mask"
+msgstr "Voorbeeldmasker"
+
+#: src/settings.py:105
+msgid "Synopsis Lang"
+msgstr "Taal van beschrijving"
+
+#: src/settings.py:113
+msgid "Video"
+msgstr "Video"
+
+#: src/settings.py:114 src/settings.py:116
+msgid "Display"
+msgstr "Weergave"
+
+#: src/settings.py:114
+msgid "Show Logos"
+msgstr "Logo's weergeven"
+
+#: src/settings.py:118
+msgid "Theme"
+msgstr "Thema"
+
+#: src/settings.py:122 src/settings.py:124
+msgid "Advanced"
+msgstr "Geavanceerd"
+
+#: src/settings.py:122
+msgid "Offline Mode"
+msgstr "Offlinemodus"
+
+#: src/settings.py:126
+msgid "Log Level"
+msgstr "Logboekniveau"
+
+#: src/settings.py:290
+msgid "SPC"
+msgstr "SPATIE"
+
+#: src/settings.py:291
+msgid "DEL"
+msgstr "WIS"
+
+#: src/settings.py:292
+msgid "SHIFT"
+msgstr "SHIFT"
+
+#: src/settings.py:293
+msgid "OK"
+msgstr "OK"
+
+#: src/settings.py:308
+msgid "Type"
+msgstr "Typen"
+
+#: src/settings.py:310
+msgid "Shift"
+msgstr "Shift"
+
+#: src/settings.py:311 src/settings.py:747
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: src/settings.py:312
+msgid "Confirm"
+msgstr "Bevestigen"
+
+#: src/settings.py:472
+msgid "SETTINGS"
+msgstr "INSTELLINGEN"
+
+#: src/settings.py:476
+msgid "modified"
+msgstr "gewijzigd"
+
+#: src/settings.py:522
+msgid "Edit"
+msgstr "Bewerken"
+
+#: src/settings.py:524
+msgid "Save"
+msgstr "Opslaan"
+
+#: src/settings.py:568
+msgid "ON"
+msgstr "AAN"
+
+#: src/settings.py:568
+msgid "OFF"
+msgstr "UIT"
+
+#: src/settings.py:672
+msgid "SELECT SYSTEMS"
+msgstr "SYSTEMEN SELECTEREN"
+
+#: src/settings.py:744
+msgid "Toggle"
+msgstr "Omschakelen"
+
+#: src/settings.py:746
+msgid "Start"
+msgstr "Starten"

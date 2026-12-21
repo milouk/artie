@@ -119,10 +119,11 @@ def download_and_apply_update(download_url: str) -> bool:
                         dst.unlink()
                     shutil.copy2(item, dst)
 
-        # Copy new mux_launch.sh
-        new_launch = artie_dir / "mux_launch.sh"
-        if new_launch.exists():
-            shutil.copy2(new_launch, app_dir / "mux_launch.sh")
+        # Update the launcher and its localized application menu labels.
+        for filename in ("mux_launch.sh", "mux_lang.ini"):
+            source = artie_dir / filename
+            if source.exists():
+                shutil.copy2(source, app_dir / filename)
 
         # Copy new glyph
         new_glyph = artie_dir / "glyph"

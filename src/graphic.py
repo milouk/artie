@@ -8,7 +8,9 @@ from typing import Optional, Tuple
 
 import pygame
 
+from i18n import _
 from logger import LoggerSingleton as logger
+from ui_layout import control_positions, wrap_text
 
 # Screen constants
 SCREEN_WIDTH = 640
@@ -155,7 +157,7 @@ class GUI:
 
             self._display = pygame.display.set_mode((dw, dh), flags)
             self._display_size = (dw, dh)
-            pygame.display.set_caption("Artie Scraper")
+            pygame.display.set_caption(_("Artie Scraper"))
             pygame.mouse.set_visible(False)
             # Enable key repeat for smooth hold-to-scroll (400ms delay, 80ms interval)
             pygame.key.set_repeat(400, 80)
@@ -248,6 +250,69 @@ class GUI:
             y -= h / 2
 
         self._active_surface.blit(rendered, (int(x), int(y)))
+
+    def draw_controls(self, y, controls):
+        """Draw translated button labels without overlapping adjacent controls."""
+        if not controls:
+            return
+        button_widths = [
+            max(22, len(button) * 11 + 8) for _x, button, _label in controls
+        ]
+        preferred = [x for x, _button, _label in controls]
+        labels = [label for _x, _button, label in controls]
+        for font in (13, 11, 10):
+            measure = self.fontFile[font].size
+            widths = [w + 5 + measure(label)[0] for w, label in zip(button_widths, labels)]
+            positions = control_positions(preferred, widths, self.screen_width - 10)
+            if positions is not None:
+                break
+        else:
+            # Very long translations: keep every button visible and shorten
+            # only the labels that exceed their available space.
+            available = (
+                self.screen_width - 20 - sum(button_widths)
+                - 5 * len(labels) - 6 * (len(labels) - 1)
+            )
+            label_width = max(1, available // len(labels))
+            labels = [
+                wrap_text(label, label_width, lambda t: measure(t)[0], 1)[0]
+                for label in labels
+            ]
+            widths = [w + 5 + measure(label)[0] for w, label in zip(button_widths, labels)]
+            positions = control_positions(preferred, widths, self.screen_width - 10)
+            if positions is None:
+                return
+
+        for x, width, (_preferred, button, _label), label in zip(
+            positions, button_widths, controls, labels
+        ):
+            self.draw_rectangle_r(
+                (x, y, x + width, y + 22), 11, fill=self.COLOR_PRIMARY_DARK
+            )
+            self.draw_text((x + width // 2, y + 11), button, font=12, anchor="mm")
+            self.draw_text(
+                (x + width + 5, y + 11), label, font=font,
+                color=self.COLOR_MUTED, anchor="lm",
+            )
+
+    def _popup_lines(self, text, width, max_lines):
+        """Use the normal font when possible, then fit longer popup messages."""
+        for font in (15, 13, 11):
+            def measure(value):
+                return self.fontFile[font].size(value)[0]
+
+            lines = wrap_text(str(text), width - 24, measure)
+            if len(lines) <= max_lines:
+                return font, lines
+        return font, wrap_text(str(text), width - 24, measure, max_lines)
+
+    def _draw_popup_lines(self, x, y, font, lines):
+        line_height = self.fontFile[font].get_linesize()
+        for i, line in enumerate(lines):
+            self.draw_text(
+                (x, y + (i - (len(lines) - 1) / 2) * line_height),
+                line, font=font, anchor="mm",
+            )
 
     def draw_rectangle(self, position, fill=None, outline=None, width=1):
         if not self._active_surface:
@@ -463,9 +528,11 @@ class GUI:
         self._last_log_message = text
         self._wipe_previous_popup()
 
+        font, lines = self._popup_lines(text, width, 8)
+        height = max(70, len(lines) * self.fontFile[font].get_linesize() + 24)
         x = (self.screen_width - width) / 2
-        y = (self.screen_height - 70) / 2
-        self.draw_rectangle_r([x, y, x + width, y + 70], 8, fill=fill, outline=outline)
+        y = (self.screen_height - height) / 2
+        self.draw_rectangle_r([x, y, x + width, y + height], 8, fill=fill, outline=outline)
 
         # Accent bar at top of notification
         self.draw_rectangle_r(
@@ -474,10 +541,10 @@ class GUI:
 
         # Center the text within the rectangle
         text_x = x + width / 2
-        text_y = y + 40
-        self.draw_text((text_x, text_y), text, anchor="mm")
+        text_y = y + height / 2 + 5
+        self._draw_popup_lines(text_x, text_y, font, lines)
 
-        self._last_popup_rect = (int(x), int(y), int(x + width), int(y + 70))
+        self._last_popup_rect = (int(x), int(y), int(x + width), int(y + height))
 
     def draw_log_with_progress(self, text, progress, width=520):
         """Draw a notification overlay with a smoothly animated progress bar.
@@ -509,9 +576,12 @@ class GUI:
         displayed = self._displayed_progress
 
         x = (self.screen_width - width) / 2
-        y = (self.screen_height - 90) / 2
+        font, lines = self._popup_lines(text, width, 3)
+        text_height = max(45, len(lines) * self.fontFile[font].get_linesize() + 4)
+        height = text_height + 45
+        y = (self.screen_height - height) / 2
         self.draw_rectangle_r(
-            [x, y, x + width, y + 90],
+            [x, y, x + width, y + height],
             8,
             fill=self.COLOR_SECONDARY_LIGHT,
             outline=self.COLOR_PRIMARY,
@@ -524,16 +594,16 @@ class GUI:
 
         # Text
         text_x = x + width / 2
-        self.draw_text((text_x, y + 30), text, anchor="mm")
+        self._draw_popup_lines(text_x, y + 8 + text_height / 2, font, lines)
 
         # Progress bar (uses smoothed value)
         bar_margin = 20
         self.draw_progress_bar(
             (
                 int(x + bar_margin),
-                int(y + 55),
+                int(y + text_height + 10),
                 int(x + width - bar_margin),
-                int(y + 70),
+                int(y + text_height + 25),
             ),
             displayed,
         )
@@ -541,14 +611,14 @@ class GUI:
         # Percentage text (uses real target, not smoothed, so number is accurate)
         pct_text = f"{target * 100:.0f}%"
         self.draw_text(
-            (text_x, y + 80),
+            (text_x, y + text_height + 35),
             pct_text,
             font=11,
             color=self.COLOR_MUTED,
             anchor="mm",
         )
 
-        self._last_popup_rect = (int(x), int(y), int(x + width), int(y + 90))
+        self._last_popup_rect = (int(x), int(y), int(x + width), int(y + height))
 
     def reset_progress_animation(self) -> None:
         """Reset the smoothed progress state. Call before starting a new batch."""
