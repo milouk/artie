@@ -21,6 +21,16 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v4
 
+      - name: Set up Python for translation compilation
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Compile translation catalogs
+        run: |
+          python -m pip install -r requirements-dev.txt
+          pybabel compile -d locales -D artie
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
         with:
@@ -53,11 +63,18 @@ jobs:
 
       - name: Bundle App
         run: |
-          mkdir -p Artie/.artie && \
-          cp -r ./dist/app ./assets Artie/.artie/ && \
-          cp ./mux_launch.sh ./mux_lang.ini Artie/ && \
-          cp -r ./glyph Artie/ && \
-          zip -r Artie.zip Artie && \
+          mkdir -p Artie/.artie
+          cp -r ./dist/app ./assets Artie/.artie/
+          # Include compiled catalogs beside the executable, not PO/POT sources.
+          # Fail the build if a source catalog has not been compiled.
+          for catalog in locales/*/LC_MESSAGES/artie.po; do
+            compiled="${catalog%.po}.mo"
+            test -f "$compiled"
+            cp --parents "$compiled" Artie/.artie/
+          done
+          cp ./mux_launch.sh ./mux_lang.ini Artie/
+          cp -r ./glyph Artie/
+          zip -r Artie.zip Artie
           mv Artie.zip Artie.muxapp
 
       - name: Create release and upload assets

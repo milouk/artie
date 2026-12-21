@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 import input as inp
+from i18n import _, N_
 from logger import LoggerSingleton as logger
 
 
@@ -32,6 +33,18 @@ MASK_CHOICES = _discover_masks()
 
 # Each tuple: (section, key, label, widget_type, extra_kwargs)
 # Keys are flat — they map directly to settings.json top-level keys.
+# Localized display names for settings whose raw values carry English words.
+# Do not change the stored value or technical codes such as regions/media IDs.
+CHOICE_LABELS = {
+    "theme": {"dark": N_("dark"), "light": N_("light")},
+    "log_level": {
+        "debug": N_("debug"),
+        "info": N_("info"),
+        "warning": N_("warning"),
+        "error": N_("error"),
+    },
+}
+
 # Preset region orderings keyed by primary region
 REGION_PRESETS = {
     "us": "us,eu,jp,br,ss,ame,wor",
@@ -42,54 +55,54 @@ REGION_PRESETS = {
 }
 
 SETTINGS_DEFS: List[Tuple[str, str, str, str, dict]] = [
-    ("Account", "username", "Username", "text", {}),
-    ("Account", "password", "Password", "password", {}),
-    ("Scraping", "threads", "Threads", "number", {"min": 1, "max": 20}),
-    ("Scraping", "show_scraped_roms", "Show All ROMs", "toggle", {}),
+    (N_("Account"), "username", N_("Username"), "text", {}),
+    (N_("Account"), "password", N_("Password"), "password", {}),
+    (N_("Scraping"), "threads", N_("Threads"), "number", {"min": 1, "max": 20}),
+    (N_("Scraping"), "show_scraped_roms", N_("Show All ROMs"), "toggle", {}),
     (
-        "Scraping",
+        N_("Scraping"),
         "regions",
-        "Region Priority",
+        N_("Region Priority"),
         "choice",
         {"options": list(REGION_PRESETS.keys())},
     ),
-    ("Media", "box_enabled", "Box Art", "toggle", {}),
+    (N_("Media"), "box_enabled", N_("Box Art"), "toggle", {}),
     (
-        "Media",
+        N_("Media"),
         "box_type",
-        "Box Type",
+        N_("Box Type"),
         "choice",
         {"options": ["mixrbv2", "mixrbv1", "box-2D", "box-3D"]},
     ),
-    ("Media", "box_mask", "Box Mask", "toggle", {}),
+    (N_("Media"), "box_mask", N_("Box Mask"), "toggle", {}),
     (
-        "Media",
+        N_("Media"),
         "box_mask_path",
-        "Box Mask",
+        N_("Box Mask"),
         "choice" if MASK_CHOICES else "text",
         {"options": MASK_CHOICES} if MASK_CHOICES else {},
     ),
-    ("Media", "preview_enabled", "Preview", "toggle", {}),
+    (N_("Media"), "preview_enabled", N_("Preview"), "toggle", {}),
     (
-        "Media",
+        N_("Media"),
         "preview_type",
-        "Preview Type",
+        N_("Preview Type"),
         "choice",
         {"options": ["ss", "sstitle", "fanart"]},
     ),
-    ("Media", "preview_mask", "Preview Mask", "toggle", {}),
+    (N_("Media"), "preview_mask", N_("Preview Mask"), "toggle", {}),
     (
-        "Media",
+        N_("Media"),
         "preview_mask_path",
-        "Preview Mask",
+        N_("Preview Mask"),
         "choice" if MASK_CHOICES else "text",
         {"options": MASK_CHOICES} if MASK_CHOICES else {},
     ),
-    ("Media", "synopsis_enabled", "Synopsis", "toggle", {}),
+    (N_("Media"), "synopsis_enabled", N_("Synopsis"), "toggle", {}),
     (
-        "Media",
+        N_("Media"),
         "synopsis_lang",
-        "Synopsis Lang",
+        N_("Synopsis Lang"),
         "choice",
         {"options": [
             "en", "es", "fr", "de", "it", "pt",
@@ -97,20 +110,20 @@ SETTINGS_DEFS: List[Tuple[str, str, str, str, dict]] = [
             "ru", "pl", "cs", "ja", "zh",
         ]},
     ),
-    ("Media", "video_enabled", "Video", "toggle", {}),
-    ("Display", "show_logos", "Show Logos", "toggle", {}),
+    (N_("Media"), "video_enabled", N_("Video"), "toggle", {}),
+    (N_("Display"), "show_logos", N_("Show Logos"), "toggle", {}),
     (
-        "Display",
+        N_("Display"),
         "theme",
-        "Theme",
+        N_("Theme"),
         "choice",
         {"options": ["dark", "light"]},
     ),
-    ("Advanced", "offline_mode", "Offline Mode", "toggle", {}),
+    (N_("Advanced"), "offline_mode", N_("Offline Mode"), "toggle", {}),
     (
-        "Advanced",
+        N_("Advanced"),
         "log_level",
-        "Log Level",
+        N_("Log Level"),
         "choice",
         {"options": ["debug", "info", "warning", "error"]},
     ),
@@ -274,9 +287,10 @@ class VirtualKeyboard:
                 g.draw_rectangle_r([x, y, x + w, y + h], 6, fill=bg)
 
                 label = {
-                    "SPACE": "SPC",
-                    "BKSP": "DEL",
-                    "SHIFT": "SHIFT",
+                    "SPACE": _("SPC"),
+                    "BKSP": _("DEL"),
+                    "SHIFT": _("SHIFT"),
+                    "OK": _("OK"),
                 }.get(key, key)
 
                 fsz = 14 if len(label) <= 2 else 11
@@ -288,11 +302,16 @@ class VirtualKeyboard:
         # Controls
         g.draw_line((10, 443), (630, 443), fill=g.COLOR_SECONDARY_LIGHT, width=1)
         y = 453
-        _pill(g, (15, y), "A", "Type")
-        _pill(g, (110, y), "B", "Del")
-        _pill(g, (220, y), "X", "Shift")
-        _pill(g, (330, y), "Y", "Cancel")
-        _pill(g, (450, y), "ST", "Confirm")
+        g.draw_controls(
+            y,
+            [
+                (15, "A", _("Type")),
+                (110, "B", _("Del")),
+                (220, "X", _("Shift")),
+                (330, "Y", _("Cancel")),
+                (450, "ST", _("Confirm")),
+            ],
+        )
 
         g.draw_paint()
 
@@ -328,10 +347,10 @@ class SettingsScreen:
                 value = primary
             self.items.append(
                 {
-                    "section": section,
+                    "section": _(section),
                     "show_section": section != prev_section,
                     "key": key,
-                    "label": label,
+                    "label": _(label),
                     "type": wtype,
                     "value": value,
                     "original": value,
@@ -450,11 +469,15 @@ class SettingsScreen:
 
         # Header
         g.draw_rectangle_r([0, 0, 640, 36], 0, fill=g.COLOR_HEADER_BG)
-        g.draw_text((20, 18), "SETTINGS", font=18, color=g.COLOR_PRIMARY, anchor="lm")
+        title = _("SETTINGS")
+        g.draw_text((20, 18), title, font=18, color=g.COLOR_PRIMARY, anchor="lm")
         if self.dirty:
-            g.draw_rectangle_r([160, 8, 250, 28], 10, fill=g.COLOR_PRIMARY_DARK)
+            badge_x = max(160, 20 + g.fontFile[18].size(title)[0] + 12)
+            badge_label = _("modified")
+            badge_width = max(90, g.fontFile[10].size(badge_label)[0] + 16)
+            g.draw_rectangle_r([badge_x, 8, badge_x + badge_width, 28], 10, fill=g.COLOR_PRIMARY_DARK)
             g.draw_text(
-                (205, 18), "modified", font=10, color=g.COLOR_WHITE, anchor="mm"
+                (badge_x + badge_width // 2, 18), badge_label, font=10, color=g.COLOR_WHITE, anchor="mm"
             )
 
         # Content area
@@ -493,9 +516,14 @@ class SettingsScreen:
         # Controls
         g.draw_line((10, 443), (630, 443), fill=g.COLOR_SECONDARY_LIGHT, width=1)
         y = 453
-        _pill(g, (15, y), "A", "Edit")
-        _pill(g, (120, y), "B", "Back")
-        _pill(g, (230, y), "ST", "Save")
+        g.draw_controls(
+            y,
+            [
+                (15, "A", _("Edit")),
+                (120, "B", _("Back")),
+                (230, "ST", _("Save")),
+            ],
+        )
 
         g.draw_paint()
 
@@ -537,7 +565,7 @@ class SettingsScreen:
         if vtype == "toggle":
             on = bool(val)
             pill_bg = g.COLOR_SUCCESS if on else g.COLOR_SECONDARY_LIGHT
-            pill_text = "ON" if on else "OFF"
+            pill_text = _("ON") if on else _("OFF")
             pill_clr = g.COLOR_WHITE if on else "#555555"
             g.draw_rectangle_r([555, row_top + 2, 610, row_bot - 2], 8, fill=pill_bg)
             g.draw_text((583, row_mid), pill_text, font=12, color=pill_clr, anchor="mm")
@@ -554,6 +582,9 @@ class SettingsScreen:
 
         elif vtype == "choice":
             display = str(val) if val else "?"
+            labels = CHOICE_LABELS.get(item["key"], {})
+            if display in labels:
+                display = _(labels[display])
             # Mask paths render as 'assets/masks/gradient_1.png' — too long
             # for the row, so trim to the filename stem.
             if "/" in display or display.endswith(".png"):
@@ -638,13 +669,15 @@ class SystemSelectionScreen:
 
         # Header
         g.draw_rectangle_r([0, 0, 640, 36], 0, fill=g.COLOR_HEADER_BG)
+        title = _("SELECT SYSTEMS")
         g.draw_text(
-            (20, 18), "SELECT SYSTEMS", font=18, color=g.COLOR_PRIMARY, anchor="lm"
+            (20, 18), title, font=18, color=g.COLOR_PRIMARY, anchor="lm"
         )
         count = sum(1 for v in self.selected.values() if v)
-        g.draw_rectangle_r([230, 8, 310, 28], 10, fill=g.COLOR_SECONDARY_LIGHT)
+        badge_x = max(230, 20 + g.fontFile[18].size(title)[0] + 12)
+        g.draw_rectangle_r([badge_x, 8, badge_x + 80, 28], 10, fill=g.COLOR_SECONDARY_LIGHT)
         g.draw_text(
-            (270, 18),
+            (badge_x + 40, 18),
             f"{count}/{len(self.systems)}",
             font=11,
             color=g.COLOR_MUTED,
@@ -705,27 +738,14 @@ class SystemSelectionScreen:
         # Controls
         g.draw_line((10, 443), (630, 443), fill=g.COLOR_SECONDARY_LIGHT, width=1)
         y = 453
-        _pill(g, (15, y), "A", "Toggle")
-        _pill(g, (130, y), "X", "All")
-        _pill(g, (230, y), "ST", "Start")
-        _pill(g, (350, y), "B", "Cancel")
+        g.draw_controls(
+            y,
+            [
+                (15, "A", _("Toggle")),
+                (130, "X", _("All")),
+                (230, "ST", _("Start")),
+                (350, "B", _("Cancel")),
+            ],
+        )
 
         g.draw_paint()
-
-
-def _pill(gui, pos: Tuple[int, int], button: str, text: str) -> None:
-    """Draw a pill-shaped button with label (same style as app.py)."""
-    btn_w = max(22, len(button) * 11 + 8)
-    gui.draw_rectangle_r(
-        (pos[0], pos[1], pos[0] + btn_w, pos[1] + 22),
-        11,
-        fill=gui.COLOR_PRIMARY_DARK,
-    )
-    gui.draw_text((pos[0] + btn_w // 2, pos[1] + 11), button, font=12, anchor="mm")
-    gui.draw_text(
-        (pos[0] + btn_w + 5, pos[1] + 11),
-        text,
-        font=13,
-        color=gui.COLOR_MUTED,
-        anchor="lm",
-    )

@@ -1,0 +1,608 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Artie 4.1.1\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/app.py:48
+msgid "Genre"
+msgstr ""
+
+#: src/app.py:49
+msgid "Developer"
+msgstr ""
+
+#: src/app.py:50
+msgid "Publisher"
+msgstr ""
+
+#: src/app.py:51
+msgid "Players"
+msgstr ""
+
+#: src/app.py:52
+msgid "Released"
+msgstr ""
+
+#: src/app.py:241
+msgid "Loading..."
+msgstr ""
+
+#: src/app.py:254 src/app.py:669
+msgid "ARTIE SCRAPER"
+msgstr ""
+
+#: src/app.py:279
+msgid "Checking credentials..."
+msgstr ""
+
+#: src/app.py:404
+msgid "No download URL available for update"
+msgstr ""
+
+#: src/app.py:409
+#, python-brace-format
+msgid "Downloading v{version}..."
+msgstr ""
+
+#: src/app.py:414
+#, python-brace-format
+msgid "Updated to v{version}! Restarting..."
+msgstr ""
+
+#: src/app.py:420
+msgid "Update failed. Check logs for details."
+msgstr ""
+
+#: src/app.py:444
+msgid "Credentials required. Exiting..."
+msgstr ""
+
+#: src/app.py:480
+msgid "Backing up to SD2..."
+msgstr ""
+
+#: src/app.py:487
+#, python-brace-format
+msgid "Backup done: {copied} copied, {skipped} unchanged, {errors} error"
+msgid_plural "Backup done: {copied} copied, {skipped} unchanged, {errors} errors"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.py:493
+#, python-brace-format
+msgid "Backup done: {copied} copied, {skipped} unchanged"
+msgstr ""
+
+#: src/app.py:501
+#, python-brace-format
+msgid "Backup failed: {error}"
+msgstr ""
+
+#: src/app.py:531
+#, python-brace-format
+msgid "Application error: {error}"
+msgstr ""
+
+#: src/app.py:657
+#, python-brace-format
+msgid "Failed to load emulators: {error}"
+msgstr ""
+
+#: src/app.py:703
+msgid "OFFLINE"
+msgstr ""
+
+#: src/app.py:708
+#, python-brace-format
+msgid "v{version} available"
+msgstr ""
+
+#: src/app.py:815
+msgid "No Emulators Found"
+msgstr ""
+
+#: src/app.py:822
+#, python-brace-format
+msgid "Check path: {path}"
+msgstr ""
+
+#: src/app.py:834 src/app.py:2156 src/app.py:2161 src/settings.py:745
+msgid "All"
+msgstr ""
+
+#: src/app.py:835
+msgid "Select"
+msgstr ""
+
+#: src/app.py:836
+msgid "Delete"
+msgstr ""
+
+#: src/app.py:837
+msgid "Backup"
+msgstr ""
+
+#: src/app.py:838
+msgid "Settings"
+msgstr ""
+
+#: src/app.py:839 src/app.py:2167
+msgid "Exit"
+msgstr ""
+
+#: src/app.py:917
+#, python-brace-format
+msgid "Failed to load ROMs for {system}"
+msgstr ""
+
+#: src/app.py:935
+#, python-brace-format
+msgid "Error loading ROMs: {error}..."
+msgstr ""
+
+#: src/app.py:952
+#, python-brace-format
+msgid "Deleting all {system} media..."
+msgstr ""
+
+#: src/app.py:962
+#, python-brace-format
+msgid "Deleted all {system} media"
+msgstr ""
+
+#: src/app.py:964
+#, python-brace-format
+msgid "Unknown system: {system}"
+msgstr ""
+
+#: src/app.py:972
+#, python-brace-format
+msgid "Delete all {system} media?  A=yes  B=no"
+msgstr ""
+
+#: src/app.py:991 src/app.py:1321
+msgid "Offline mode — scraping disabled"
+msgstr ""
+
+#: src/app.py:1009
+#, python-brace-format
+msgid "Scraping {count} system..."
+msgid_plural "Scraping {count} systems..."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.py:1021
+#, python-brace-format
+msgid "Cancelled after {completed}/{total} systems."
+msgstr ""
+
+#: src/app.py:1032
+#, python-brace-format
+msgid "[{index}/{total}] Loading {system}..."
+msgstr ""
+
+#: src/app.py:1045
+#, python-brace-format
+msgid "[{index}/{total}] Scraping {system} ({count} ROM)..."
+msgid_plural "[{index}/{total}] Scraping {system} ({count} ROMs)..."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.py:1057
+#, python-brace-format
+msgid "Cancelled during {system}. Completed {completed}/{total} systems."
+msgstr ""
+
+#: src/app.py:1068
+#, python-brace-format
+msgid "All systems done! {completed} scraped, {skipped} skipped."
+msgstr ""
+
+#: src/app.py:1126
+#, python-brace-format
+msgid "ROM loading error: {error}..."
+msgstr ""
+
+#: src/app.py:1136
+#, python-brace-format
+msgid "No roms found in {system}..."
+msgstr ""
+
+#: src/app.py:1144
+msgid "System is unknown..."
+msgstr ""
+
+#: src/app.py:1169
+msgid "No roms with missing media found..."
+msgstr ""
+
+#: src/app.py:1286
+msgid "Showing all"
+msgstr ""
+
+#: src/app.py:1286
+msgid "Showing missing media only"
+msgstr ""
+
+#: src/app.py:1310
+msgid "Enable Box, Preview, Synopsis or Video in Settings"
+msgstr ""
+
+#: src/app.py:1333
+#, python-brace-format
+msgid "Scraping {name}..."
+msgstr ""
+
+#: src/app.py:1342
+msgid "Not found. Press A to search manually."
+msgstr ""
+
+#: src/app.py:1347 src/app.py:1403
+#, python-brace-format
+msgid "Completed scraping {name}"
+msgstr ""
+
+#: src/app.py:1351
+msgid "API Rate limit exceeded. Check logs for details."
+msgstr ""
+
+#: src/app.py:1354
+msgid "API access forbidden. Check your credentials."
+msgstr ""
+
+#: src/app.py:1357
+#, python-brace-format
+msgid "Error scraping {name}: {error}..."
+msgstr ""
+
+#: src/app.py:1376
+msgid "Search ROM"
+msgstr ""
+
+#: src/app.py:1383
+#, python-brace-format
+msgid "Searching for '{query}'..."
+msgstr ""
+
+#: src/app.py:1399
+#, python-brace-format
+msgid "Found: {name}"
+msgstr ""
+
+#: src/app.py:1406
+msgid "No results found"
+msgstr ""
+
+#: src/app.py:1409
+#, python-brace-format
+msgid "Search error: {error}"
+msgstr ""
+
+#: src/app.py:1465
+#, python-brace-format
+msgid "Deleted media for {name}"
+msgstr ""
+
+#: src/app.py:1496
+msgid "Batch in progress. Exit anyway? A=yes  B=keep scraping"
+msgstr ""
+
+#: src/app.py:1525
+#, python-brace-format
+msgid "Starting batch scraping of {count} ROM..."
+msgid_plural "Starting batch scraping of {count} ROMs..."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.py:1533
+#, python-brace-format
+msgid "API cache: {entries} entry, hit rate: {hit_rate:.1f}%"
+msgid_plural "API cache: {entries} entries, hit rate: {hit_rate:.1f}%"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.py:1571
+msgid "Cancelling... waiting for active threads"
+msgstr ""
+
+#: src/app.py:1662
+#, python-brace-format
+msgid "Cancelled: {completed}/{total} scraped, {failed} failed in {duration}"
+msgstr ""
+
+#: src/app.py:1664
+#, python-brace-format
+msgid "Cancelled: {completed}/{total} scraped in {duration}"
+msgstr ""
+
+#: src/app.py:1668
+#, python-brace-format
+msgid "Quota hit: {completed} scraped, {failed} failed in {duration}"
+msgstr ""
+
+#: src/app.py:1670
+#, python-brace-format
+msgid "Quota hit: {completed} scraped in {duration}"
+msgstr ""
+
+#: src/app.py:1674
+#, python-brace-format
+msgid "Done: {completed}/{total} scraped, {failed} failed in {duration}"
+msgstr ""
+
+#: src/app.py:1676
+#, python-brace-format
+msgid "Done: {completed}/{total} scraped in {duration}"
+msgstr ""
+
+#: src/app.py:1684
+#, python-brace-format
+msgid "Error: {error}"
+msgstr ""
+
+#: src/app.py:1735
+#, python-brace-format
+msgid "{processed}/{total} • {elapsed} / ETA {eta} • cache {hit_rate:.0f}% • [B] Cancel"
+msgstr ""
+
+#: src/app.py:1752
+#, python-brace-format
+msgid "{count} ROM failed. A=retry B=skip"
+msgid_plural "{count} ROMs failed. A=retry B=skip"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.py:2015
+#, python-brace-format
+msgid "{count} ROM"
+msgid_plural "{count} ROMs"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Keep this to one character: box art.
+#: src/app.py:2034 src/app.py:2128
+msgctxt "media badge"
+msgid "B"
+msgstr ""
+
+#. Keep this to one character: preview.
+#: src/app.py:2037 src/app.py:2130
+msgctxt "media badge"
+msgid "P"
+msgstr ""
+
+#. Keep this to one character: synopsis text.
+#: src/app.py:2040 src/app.py:2132
+msgctxt "media badge"
+msgid "T"
+msgstr ""
+
+#: src/app.py:2156
+msgid "Missing"
+msgstr ""
+
+#: src/app.py:2162 src/app.py:2412
+msgid "Scrape"
+msgstr ""
+
+#: src/app.py:2163 src/settings.py:309
+msgid "Del"
+msgstr ""
+
+#: src/app.py:2164
+msgid "View"
+msgstr ""
+
+#: src/app.py:2166 src/app.py:2413 src/app.py:2420 src/settings.py:523
+msgid "Back"
+msgstr ""
+
+#: src/app.py:2274 src/app.py:2298 src/settings.py:69
+msgid "Box Art"
+msgstr ""
+
+#: src/app.py:2275 src/app.py:2299
+msgid "No Box Art"
+msgstr ""
+
+#: src/app.py:2285 src/app.py:2311 src/settings.py:85
+msgid "Preview"
+msgstr ""
+
+#: src/app.py:2286 src/app.py:2312
+msgid "No Preview"
+msgstr ""
+
+#: src/app.py:2337 src/settings.py:101
+msgid "Synopsis"
+msgstr ""
+
+#: src/app.py:2360
+msgid "Not yet scraped"
+msgstr ""
+
+#: src/app.py:2460
+msgid "Load error"
+msgstr ""
+
+#: src/backup.py:140
+msgid "SD2 not found - insert second SD card"
+msgstr ""
+
+#: src/graphic.py:160
+msgid "Artie Scraper"
+msgstr ""
+
+#: src/settings.py:39
+msgid "dark"
+msgstr ""
+
+#: src/settings.py:39
+msgid "light"
+msgstr ""
+
+#: src/settings.py:41
+msgid "debug"
+msgstr ""
+
+#: src/settings.py:42
+msgid "info"
+msgstr ""
+
+#: src/settings.py:43
+msgid "warning"
+msgstr ""
+
+#: src/settings.py:44
+msgid "error"
+msgstr ""
+
+#: src/settings.py:58 src/settings.py:59
+msgid "Account"
+msgstr ""
+
+#: src/settings.py:58
+msgid "Username"
+msgstr ""
+
+#: src/settings.py:59
+msgid "Password"
+msgstr ""
+
+#: src/settings.py:60 src/settings.py:61 src/settings.py:63
+msgid "Scraping"
+msgstr ""
+
+#: src/settings.py:60
+msgid "Threads"
+msgstr ""
+
+#: src/settings.py:61
+msgid "Show All ROMs"
+msgstr ""
+
+#: src/settings.py:65
+msgid "Region Priority"
+msgstr ""
+
+#: src/settings.py:69 src/settings.py:71 src/settings.py:77 src/settings.py:79 src/settings.py:85 src/settings.py:87 src/settings.py:93 src/settings.py:95 src/settings.py:101 src/settings.py:103 src/settings.py:113
+msgid "Media"
+msgstr ""
+
+#: src/settings.py:73
+msgid "Box Type"
+msgstr ""
+
+#: src/settings.py:77 src/settings.py:81
+msgid "Box Mask"
+msgstr ""
+
+#: src/settings.py:89
+msgid "Preview Type"
+msgstr ""
+
+#: src/settings.py:93 src/settings.py:97
+msgid "Preview Mask"
+msgstr ""
+
+#: src/settings.py:105
+msgid "Synopsis Lang"
+msgstr ""
+
+#: src/settings.py:113
+msgid "Video"
+msgstr ""
+
+#: src/settings.py:114 src/settings.py:116
+msgid "Display"
+msgstr ""
+
+#: src/settings.py:114
+msgid "Show Logos"
+msgstr ""
+
+#: src/settings.py:118
+msgid "Theme"
+msgstr ""
+
+#: src/settings.py:122 src/settings.py:124
+msgid "Advanced"
+msgstr ""
+
+#: src/settings.py:122
+msgid "Offline Mode"
+msgstr ""
+
+#: src/settings.py:126
+msgid "Log Level"
+msgstr ""
+
+#: src/settings.py:290
+msgid "SPC"
+msgstr ""
+
+#: src/settings.py:291
+msgid "DEL"
+msgstr ""
+
+#: src/settings.py:292
+msgid "SHIFT"
+msgstr ""
+
+#: src/settings.py:293
+msgid "OK"
+msgstr ""
+
+#: src/settings.py:308
+msgid "Type"
+msgstr ""
+
+#: src/settings.py:310
+msgid "Shift"
+msgstr ""
+
+#: src/settings.py:311 src/settings.py:747
+msgid "Cancel"
+msgstr ""
+
+#: src/settings.py:312
+msgid "Confirm"
+msgstr ""
+
+#: src/settings.py:472
+msgid "SETTINGS"
+msgstr ""
+
+#: src/settings.py:476
+msgid "modified"
+msgstr ""
+
+#: src/settings.py:522
+msgid "Edit"
+msgstr ""
+
+#: src/settings.py:524
+msgid "Save"
+msgstr ""
+
+#: src/settings.py:568
+msgid "ON"
+msgstr ""
+
+#: src/settings.py:568
+msgid "OFF"
+msgstr ""
+
+#: src/settings.py:672
+msgid "SELECT SYSTEMS"
+msgstr ""
+
+#: src/settings.py:744
+msgid "Toggle"
+msgstr ""
+
+#: src/settings.py:746
+msgid "Start"
+msgstr ""

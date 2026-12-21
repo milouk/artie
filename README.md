@@ -53,6 +53,7 @@ Artie scrapes box art, previews, screenshots, videos, synopses, and metadata fro
 
 ### Interface
 
+- Multilingual interface: English and Dutch, following the muOS system language
 - Dark and light themes, switchable from settings
 - System logos displayed inline in the emulator list
 - ROM detail view with box art, preview, synopsis, and metadata at a glance
@@ -254,6 +255,82 @@ echo 'SS_DEV_PASSWORD="your_base64_dev_password"' >> .env
 ```
 
 The build uses `batonogov/pyinstaller-linux:v4.7.2` to cross-compile a single-file ARM64 binary with SDL2 dependencies bundled. The script builds via Docker and deploys to the device over SSH in one step.
+
+## Translation development
+
+The UI translation framework uses Python's built-in `gettext` module.
+For local development, install the translation tooling and compile catalogs:
+
+```bash
+python -m pip install -r requirements-dev.txt
+pybabel compile -d locales -D artie
+python -m unittest discover -s tests
+```
+
+Artie currently includes English and Dutch interface text. On muOS it follows
+the system language automatically; changing the muOS language takes effect the
+next time Artie starts. English is used for unsupported languages or missing
+catalogs. The interface language does not change the existing synopsis language
+setting or the language of previously scraped media.
+
+For development or testing, set `ARTIE_LANG` to a locale identifier such as
+`nl`, `nl_BE` or `en` before launching Artie. This overrides the muOS language.
+For example, on Windows PowerShell:
+
+```powershell
+$env:ARTIE_LANG = "nl"
+python src/app.py 640x480
+```
+
+Internally, the language selection uses `ARTIE_LANG`, the muOS launcher's
+`ARTIE_MUOS_LANG`, and the muOS language settings file
+(`/opt/muos/config/settings/general/language`), in that order. The file also
+allows a new binary to detect the language when restarted by an older launcher
+after an OTA update.
+
+Extract and update catalogs when changing translatable strings:
+
+```bash
+pybabel extract -k N_ -o locales/artie.pot src
+pybabel update -i locales/artie.pot -d locales -D artie
+```
+
+To add another language, initialize a new PO catalog (for example, French):
+
+```bash
+pybabel init -i locales/artie.pot -d locales -D artie -l fr
+```
+
+Translate the `msgstr` entries in `locales/<language>/LC_MESSAGES/artie.po`,
+including all plural forms required by the locale. Add
+the matching muOS language name and locale code to `MUOS_LANGUAGE_CODES` in
+`src/i18n.py`, and translate the corresponding menu labels in `mux_lang.ini`.
+
+Translation guidelines:
+
+- Use `_` for UI strings, `N_` for strings translated later, `ngettext` for
+  count-dependent text, and `pgettext` for ambiguous labels.
+- Translate whole sentences before calling `.format()`; keep named placeholders
+  and their format specifiers unchanged.
+- Keep media badges (context `media badge`) to one character.
+- Leave configuration keys, technical identifiers, file names and metadata
+  values unchanged.
+- Check the interface at 640x480, including longer labels and notifications.
+  Languages using other scripts may also need suitable font coverage.
+
+Untranslated messages fall back to English. Compile the catalogs and run the
+tests before submitting a translation. Commit the PO/POT sources, not compiled
+`.mo` files, which are generated during the build.
+
+The GitHub Actions pipeline compiles the catalogs and runs the unit tests before
+a release is built. Release packages include only the compiled catalogs under
+`Artie/.artie/locales/<language>/LC_MESSAGES/artie.mo`. Artie loads them next
+to its executable, so users do not need Babel or the original translation
+source files on their handhelds.
+
+For a manual PyInstaller deployment, compile the catalogs first and copy the
+`locales/<language>/LC_MESSAGES/artie.mo` files beside the packaged executable,
+preserving the directory structure.
 
 ## Contributing
 

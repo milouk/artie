@@ -80,6 +80,17 @@ if command -v SET_VAR >/dev/null 2>&1; then
 	SET_VAR "system" "foreground_process" "$APP_BIN"
 fi
 
+# Read muOS's selected interface language. Python maps the display name to
+# a gettext locale; ARTIE_LANG remains an optional explicit override.
+ARTIE_MUOS_LANG=""
+if command -v GET_VAR >/dev/null 2>&1; then
+	ARTIE_MUOS_LANG=$(GET_VAR config settings/general/language 2>/dev/null) || ARTIE_MUOS_LANG=""
+fi
+if [ -z "$ARTIE_MUOS_LANG" ] && [ -r /opt/muos/config/settings/general/language ]; then
+	ARTIE_MUOS_LANG=$(cat /opt/muos/config/settings/general/language 2>/dev/null) || ARTIE_MUOS_LANG=""
+fi
+export ARTIE_MUOS_LANG
+
 # Device resolution
 if command -v GET_VAR >/dev/null 2>&1; then
 	SCREEN_WIDTH=$(GET_VAR device mux/width 2>/dev/null)
